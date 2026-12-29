@@ -5,9 +5,10 @@ pkg update -y
 pkg upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold"
 pkg install ollama cloudflared -y
 
-echo "=== 2. Khoi dong Ollama server ngam (Chuan duong dan + Mo khoa 403) ==="
+echo "=== 2. Va loi duong dan llama-server & Mo khoa CORS 403 ==="
+mkdir -p ~/build/lib && ln -sfn $PREFIX/lib/ollama ~/build/lib/ollama
 pkill ollama 2>/dev/null
-cd $PREFIX && OLLAMA_ORIGINS="*" OLLAMA_HOST=0.0.0.0:11434 nohup $PREFIX/bin/ollama serve > ~/ollama.log 2>&1 &
+OLLAMA_ORIGINS="*" OLLAMA_HOST=0.0.0.0:11434 nohup ollama serve > ~/ollama.log 2>&1 &
 sleep 5
 
 echo "=== 3. Tai model chuyen code Qwen2.5-Coder 3B ==="
