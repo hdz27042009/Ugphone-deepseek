@@ -1,7 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
 echo "=== 1. Cap nhat va cai dat Ollama + Cloudflared ==="
-pkg update -y && pkg upgrade -y
+pkg update -y
+pkg upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold"
 pkg install ollama cloudflared -y
 
 echo "=== 2. Khoi dong Ollama server ngam ==="
