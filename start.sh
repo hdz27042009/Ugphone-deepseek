@@ -5,18 +5,25 @@ pkg update -y
 pkg upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold"
 pkg install ollama cloudflared -y
 
-echo "=== 2. Khoi dong Ollama server ngam ==="
-nohup ollama serve > ollama.log 2>&1 &
+echo "=== 2. Khoi dong Ollama server ngam (Chuan duong dan + Mo khoa 403) ==="
+pkill ollama 2>/dev/null
+cd $PREFIX && OLLAMA_ORIGINS="*" OLLAMA_HOST=0.0.0.0:11434 nohup $PREFIX/bin/ollama serve > ~/ollama.log 2>&1 &
 sleep 5
 
 echo "=== 3. Tai model chuyen code Qwen2.5-Coder 3B ==="
 ollama pull qwen2.5-coder:3b
 
 echo "=== 4. Toi uu RAM cho may 6GB (gioi han context 8K) ==="
-echo -e "FROM qwen2.5-coder:3b\nPARAMETER num_ctx 8192" > Modelfile
-ollama create roblox-coder -f Modelfile
+echo -e "FROM qwen2.5-coder:3b\nPARAMETER num_ctx 8192" > ~/Modelfile
+ollama create roblox-coder -f ~/Modelfile
 
 echo "=== 5. Mo link API cong khai ==="
-echo "Copy dong link duoi day (ket thuc bang .trycloudflare.com) va them /v1 vao cuoi:"
-echo "Ten model su dung: roblox-coder (hoac qwen2.5-coder:3b)"
-cloudflared tunnel --url http://localhost:11434
+pkill cloudflared 2>/dev/null
+nohup cloudflared tunnel --url http://localhost:11434 > ~/cf.log 2>&1 &
+sleep 8
+
+echo "=========================================="
+echo "LINK API CUA BAN (Copy va them /v1 vao cuoi):"
+grep -o 'https://[-a-z0-9]*\.trycloudflare\.com' ~/cf.log | head -n 1
+echo "Ten model: roblox-coder (hoac qwen2.5-coder:3b)"
+echo "=========================================="
